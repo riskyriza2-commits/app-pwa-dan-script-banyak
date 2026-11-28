@@ -29,6 +29,7 @@ export interface User {
   alamat?: string;
   area?: string;
   email: string;
+  phone?: string;
   pass: string;
   role: Role;
   saldo: number;

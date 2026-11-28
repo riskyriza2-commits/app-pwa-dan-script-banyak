@@ -38,11 +38,15 @@ import {
 } from './data/ecotingStore';
 import {
   OperationType,
+  RecaptchaVerifier,
   auth,
   db,
+  facebookProvider,
   googleProvider,
   handleFirestoreError,
   isQuotaExceededError,
+  signInWithPhoneNumber,
+  type ConfirmationResult,
 } from './firebase';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { AuthView } from './components/AuthView';
@@ -75,6 +79,9 @@ export default function App() {
   const [cloudRatings, setCloudRatings] = useState<PengepulRatingRecord[]>([]);
   const [cloudWithdrawals, setCloudWithdrawals] = useState<Withdrawal[]>([]);
   const [cloudTopups, setCloudTopups] = useState<TopupRecord[]>([]);
+  const [phoneConfirmation, setPhoneConfirmation] =
+    useState<ConfirmationResult | null>(null);
+  const [phoneTarget, setPhoneTarget] = useState('');
   const [fatalError, setFatalError] = useState<Error | null>(null);
 
   const [tab, setTab] = useState<TabKey>('home');
@@ -200,6 +207,10 @@ export default function App() {
             usaha: typeof d.usaha === 'string' ? d.usaha : undefined,
             alamat: typeof d.alamat === 'string' ? d.alamat : '',
             email: String(d.email || firebaseUser.email || ''),
+            phone:
+              typeof d.phone === 'string'
+                ? d.phone
+                : firebaseUser.phoneNumber || undefined,
             pass: '',
             role: d.role === 'pengepul' ? 'pengepul' : 'pengumpul',
             saldo: 0,
@@ -500,6 +511,150 @@ export default function App() {
     }
   };
 
+  const handleFacebookSignIn = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    try {
+      await signInWithPopup(auth, facebookProvider);
+      updateDemoDb((prev) => ({ ...prev, session: null }));
+      setTab('home');
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        showToast('Masuk dibatalkan');
+      } else if (code === 'auth/popup-blocked') {
+        showToast('Popup diblokir browser. Izinkan popup lalu coba lagi.');
+      } else if (code === 'auth/operation-not-allowed') {
+        showToast('Login Facebook belum diaktifkan di Firebase Console.');
+      } else if (code === 'auth/account-exists-with-different-credential') {
+        showToast(
+          'Email ini sudah terdaftar dengan metode masuk lain (misal Google).',
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        showToast('Domain ini belum terdaftar di Authorized Domains Firebase.');
+      } else {
+        showToast('Gagal masuk dengan Facebook. Coba lagi.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const formatPhoneE164 = (raw: string): string | null => {
+    const cleaned = raw.replace(/[\s()-]/g, '');
+    let formatted = cleaned;
+    if (cleaned.startsWith('0')) {
+      formatted = `+62${cleaned.slice(1)}`;
+    } else if (cleaned.startsWith('62')) {
+      formatted = `+${cleaned}`;
+    }
+    return /^\+[1-9][0-9]{7,14}$/.test(formatted) ? formatted : null;
+  };
+
+  const resetRecaptcha = () => {
+    const win = window as unknown as { ecotingRecaptcha?: RecaptchaVerifier };
+    if (win.ecotingRecaptcha) {
+      try {
+        win.ecotingRecaptcha.clear();
+      } catch {
+        // ignore cleanup errors
+      }
+      win.ecotingRecaptcha = undefined;
+    }
+  };
+
+  const handleSendPhoneOtp = async (
+    rawPhone: string,
+    recaptchaContainerId: string,
+  ) => {
+    if (authBusy) return;
+    const formatted = formatPhoneE164(rawPhone);
+    if (!formatted) {
+      showToast('Format nomor HP tidak valid. Contoh: 081234567890');
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      resetRecaptcha();
+      const verifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
+        size: 'invisible',
+      });
+      (
+        window as unknown as { ecotingRecaptcha?: RecaptchaVerifier }
+      ).ecotingRecaptcha = verifier;
+
+      const confirmation = await signInWithPhoneNumber(
+        auth,
+        formatted,
+        verifier,
+      );
+      setPhoneConfirmation(confirmation);
+      setPhoneTarget(formatted);
+      showToast(`Kode OTP dikirim ke ${formatted}`);
+    } catch (err: unknown) {
+      resetRecaptcha();
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        showToast('Login Nomor HP belum diaktifkan di Firebase Console.');
+      } else if (code === 'auth/invalid-phone-number') {
+        showToast('Nomor HP tidak valid. Gunakan awalan 08 atau +62.');
+      } else if (code === 'auth/too-many-requests') {
+        showToast('Terlalu banyak permintaan OTP. Tunggu sebentar.');
+      } else if (
+        code === 'auth/captcha-check-failed' ||
+        code === 'auth/missing-app-credential'
+      ) {
+        showToast(
+          'Verifikasi reCAPTCHA gagal atau domain belum terdaftar di Firebase.',
+        );
+      } else {
+        showToast('Gagal mengirim kode OTP. Pastikan Phone Auth aktif.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleVerifyPhoneOtp = async (otpCode: string) => {
+    if (authBusy || !phoneConfirmation) return;
+    const codeClean = otpCode.trim();
+    if (!/^[0-9]{6}$/.test(codeClean)) {
+      showToast('Masukkan 6 digit kode OTP');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await phoneConfirmation.confirm(codeClean);
+      setPhoneConfirmation(null);
+      setPhoneTarget('');
+      resetRecaptcha();
+      updateDemoDb((prev) => ({ ...prev, session: null }));
+      setTab('home');
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/invalid-verification-code') {
+        showToast('Kode OTP salah. Periksa kembali SMS Anda.');
+      } else if (code === 'auth/code-expired') {
+        showToast('Kode OTP kedaluwarsa. Kirim ulang OTP.');
+        setPhoneConfirmation(null);
+      } else {
+        showToast('Gagal memverifikasi OTP. Coba lagi.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleCancelPhoneOtp = () => {
+    setPhoneConfirmation(null);
+    setPhoneTarget('');
+    resetRecaptcha();
+  };
+
   const handleCancelGoogleOnboarding = async () => {
     await signOut(auth);
     showToast('Sesi dibatalkan');
@@ -509,11 +664,18 @@ export default function App() {
     role: Role;
     nama: string;
     alamat: string;
+    email?: string;
     bank: string;
     rek: string;
     usaha?: string;
   }) => {
-    if (!firebaseUser || !firebaseUser.email) return;
+    const resolvedEmail = (firebaseUser?.email || profile.email || '')
+      .trim()
+      .slice(0, 120);
+    if (!firebaseUser || !resolvedEmail) {
+      showToast('Isi alamat email aktif untuk melengkapi profil');
+      return;
+    }
     const uid = firebaseUser.uid;
     const batch = writeBatch(db);
 
@@ -521,13 +683,16 @@ export default function App() {
       uid,
       nama: profile.nama,
       role: profile.role,
-      email: firebaseUser.email,
+      email: resolvedEmail,
       alamat: profile.alamat,
       bank: profile.bank,
       rek: profile.rek,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+    if (firebaseUser.phoneNumber) {
+      userPayload.phone = firebaseUser.phoneNumber.slice(0, 24);
+    }
     if (profile.role === 'pengepul' && profile.usaha) {
       userPayload.usaha = profile.usaha;
     }
@@ -963,7 +1128,13 @@ export default function App() {
           users={demoDb.users}
           pendingFirebaseUser={pendingOnboardingUser}
           authBusy={authBusy}
+          phoneOtpSent={Boolean(phoneConfirmation)}
+          phoneTarget={phoneTarget}
           onGoogleSignIn={handleGoogleSignIn}
+          onFacebookSignIn={handleFacebookSignIn}
+          onSendPhoneOtp={handleSendPhoneOtp}
+          onVerifyPhoneOtp={handleVerifyPhoneOtp}
+          onCancelPhoneOtp={handleCancelPhoneOtp}
           onCancelGoogleOnboarding={handleCancelGoogleOnboarding}
           onCompleteGoogleRegistration={handleCompleteGoogleRegistration}
           onDemoLogin={handleDemoLogin}

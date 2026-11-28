@@ -44,6 +44,10 @@
           "type": "string",
           "maxLength": 80
         },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"

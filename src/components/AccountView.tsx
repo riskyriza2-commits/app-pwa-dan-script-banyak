@@ -55,6 +55,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
             <p className="text-xs text-emerald-50/90 mt-0.5 truncate">
               {user.role === 'pengepul' && user.usaha ? `Pemilik: ${user.nama} · ` : ''}
               {user.alamat ? `${user.alamat} · ` : ''}
+              {user.phone ? `${user.phone} · ` : ''}
               {user.email}
             </p>
           </div>
