@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   ArrowLeft,
-  Leaf,
   LogOut,
   Phone,
   User as UserIcon,
@@ -157,15 +156,15 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-white dark:bg-[#0c1510] text-[#102b18] dark:text-[#e8f3ec] flex flex-col">
-      {/* Top vivid green strip + misty green aura matching Figma */}
-      <div className="h-3 bg-[#24c23b] w-full shrink-0" />
+      {/* Top soft green strip + misty sage aura */}
+      <div className="h-3 bg-[#4c8c5c] dark:bg-[#235c33] w-full shrink-0" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 inset-x-0 h-44 bg-gradient-to-b from-[#7ad886]/55 via-[#b9ebc0]/25 to-transparent dark:from-[#1b6b2d]/40 dark:via-[#12451e]/15"
+        className="pointer-events-none absolute top-3 inset-x-0 h-44 bg-gradient-to-b from-[#a8d5b0]/45 via-[#d6ebd9]/20 to-transparent dark:from-[#1b6b2d]/40 dark:via-[#12451e]/15"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-[#7ad886]/60 via-[#b9ebc0]/25 to-transparent dark:from-[#1b6b2d]/40 dark:via-[#12451e]/15"
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-[#a8d5b0]/55 via-[#d6ebd9]/20 to-transparent dark:from-[#1b6b2d]/40 dark:via-[#12451e]/15"
       />
 
       {/* Top Bar */}
@@ -180,7 +179,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 void onCancelGoogleOnboarding();
               }
             }}
-            className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold text-[#144522] dark:text-[#8be69c] hover:opacity-80"
+            className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold text-[#0f5023] dark:text-[#8be69c] hover:opacity-80"
           >
             {screen === 'signup' ? (
               <>
@@ -206,7 +205,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 setScreen('splash');
               }
             }}
-            className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold text-[#144522] dark:text-[#8be69c] hover:opacity-80"
+            className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-bold text-[#0f5023] dark:text-[#8be69c] hover:opacity-80"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{showPhoneForm ? 'Pilih Metode Lain' : 'Kembali'}</span>
@@ -220,11 +219,29 @@ export const AuthView: React.FC<AuthViewProps> = ({
       </header>
 
       {/* Main Centered Mobile/Tablet Frame */}
-      <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-6 py-8 flex flex-col justify-center">
-        {/* SCREEN 1: SPLASH */}
+      <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-6 py-6 flex flex-col justify-center">
+        {/* SCREEN 1: SPLASH (Mockup 0001) */}
         {screen === 'splash' && !pendingFirebaseUser && (
-          <div className="flex flex-col items-center text-center space-y-6 py-8">
-            <div className="w-44 h-44 rounded-3xl bg-white/90 p-3 shadow-sm border border-[#d6ecd8] flex items-center justify-center">
+          <div className="relative flex flex-col items-center text-center space-y-6 py-8">
+            {/* Subtle floating decorative leaves matching mockup 0001 */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 60 60"
+              className="pointer-events-none absolute -top-2 left-6 w-12 h-12 text-[#6ea66b] opacity-80 -rotate-12"
+              fill="currentColor"
+            >
+              <path d="M10 48C14 22 32 10 52 8c-2 20-16 38-42 40Z" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 60 60"
+              className="pointer-events-none absolute top-4 right-2 w-14 h-14 text-[#5a9458] opacity-85 rotate-12"
+              fill="currentColor"
+            >
+              <path d="M10 48C14 22 32 10 52 8c-2 20-16 38-42 40Z" />
+            </svg>
+
+            <div className="w-48 h-48 rounded-3xl bg-white/95 p-3 shadow-sm border border-[#d6ecd8] flex items-center justify-center">
               <img
                 src="/ecoting-logo.png"
                 alt="Logo ECO-TING"
@@ -233,7 +250,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#0c3518] dark:text-white">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#1e4b0c] dark:text-white">
                 ECO-TING
               </h1>
               <p className="text-xs text-[#3b5d44] dark:text-[#9fc2a7] max-w-xs mx-auto">
@@ -244,22 +261,48 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <button
               type="button"
               onClick={() => setScreen('signin')}
-              className="w-48 min-h-[46px] rounded-full bg-[#2eb547] hover:bg-[#239c3a] text-white font-extrabold text-sm tracking-wider uppercase shadow-md transition-all active:scale-[0.98]"
+              className="w-56 min-h-[50px] rounded-full bg-[#4c8c5c] hover:bg-[#3e764c] text-white font-serif-ui font-medium text-lg tracking-wider uppercase shadow-md transition-all active:scale-[0.98]"
             >
               MULAI
             </button>
           </div>
         )}
 
-        {/* SCREEN 2: MULTI-PROVIDER SIGN-IN */}
+        {/* SCREEN 2: MULTI-PROVIDER SIGN-IN (Mockup 0009 layout) */}
         {screen === 'signin' && !pendingFirebaseUser && (
           <div className="flex flex-col items-center space-y-5 py-4">
-            <div className="w-20 h-20 rounded-full bg-[#e9f7eb] dark:bg-[#163322] border border-[#96d39f] dark:border-[#2a5c38] flex items-center justify-center text-[#3a7b42] dark:text-[#6ee7a0]">
-              <Leaf className="w-10 h-10" />
-            </div>
+            {/* Dual-leaf illustration matching mockup 0009 */}
+            <svg
+              viewBox="0 0 120 110"
+              className="w-28 h-24"
+              aria-hidden="true"
+            >
+              <path
+                d="M52 88 C28 74 18 46 28 18 C48 32 58 58 52 88 Z"
+                fill="#76b82a"
+              />
+              <path
+                d="M50 84 C38 62 34 42 32 24"
+                stroke="#ffffff"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M56 96 C54 62 72 30 98 10 C110 42 96 76 56 96 Z"
+                fill="#4a7d31"
+              />
+              <path
+                d="M59 90 C70 66 82 46 94 22"
+                stroke="#ffffff"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
 
-            <div className="text-center space-y-1.5">
-              <h2 className="text-xl font-extrabold text-[#0c3518] dark:text-white">
+            <div className="text-center space-y-1">
+              <h2 className="font-serif-ui text-xl font-semibold text-[#0f5023] dark:text-white">
                 Masuk ke ECO-TING
               </h2>
               <p className="text-xs text-[#3b5d44] dark:text-[#9fc2a7] max-w-xs">
@@ -274,7 +317,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   type="button"
                   disabled={authBusy}
                   onClick={() => void onGoogleSignIn()}
-                  className="w-full min-h-[48px] rounded-full border-2 border-[#3a7b42] dark:border-[#4b9955] bg-white dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] px-5 py-2.5 flex items-center justify-center gap-3 text-sm font-extrabold text-[#102b18] dark:text-white shadow-sm transition-colors disabled:opacity-60"
+                  className="w-full min-h-[48px] rounded-full border-2 border-[#0f5023] dark:border-[#4b9955] bg-white dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] px-5 py-2.5 flex items-center justify-center gap-3 font-serif-ui text-sm font-medium text-[#102b18] dark:text-white shadow-xs transition-colors disabled:opacity-60"
                 >
                   <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" aria-hidden="true">
                     <path
@@ -302,7 +345,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   type="button"
                   disabled={authBusy}
                   onClick={() => void onFacebookSignIn()}
-                  className="w-full min-h-[48px] rounded-full border-2 border-[#1877F2]/80 bg-white dark:bg-[#15211a] hover:bg-[#eef5ff] dark:hover:bg-[#16273d] px-5 py-2.5 flex items-center justify-center gap-3 text-sm font-extrabold text-[#102b18] dark:text-white shadow-sm transition-colors disabled:opacity-60"
+                  className="w-full min-h-[48px] rounded-full border-2 border-[#0f5023] dark:border-[#4b9955] bg-white dark:bg-[#15211a] hover:bg-[#eef5ff] dark:hover:bg-[#16273d] px-5 py-2.5 flex items-center justify-center gap-3 font-serif-ui text-sm font-medium text-[#102b18] dark:text-white shadow-xs transition-colors disabled:opacity-60"
                 >
                   <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" aria-hidden="true">
                     <path
@@ -318,9 +361,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   type="button"
                   disabled={authBusy}
                   onClick={() => setShowPhoneForm(true)}
-                  className="w-full min-h-[48px] rounded-full border-2 border-[#3a7b42]/70 bg-white dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] px-5 py-2.5 flex items-center justify-center gap-3 text-sm font-extrabold text-[#102b18] dark:text-white shadow-sm transition-colors disabled:opacity-60"
+                  className="w-full min-h-[48px] rounded-full bg-[#0f5023] hover:bg-[#0b3d1a] px-5 py-2.5 flex items-center justify-center gap-3 font-serif-ui text-sm font-medium text-white shadow-sm transition-colors disabled:opacity-60"
                 >
-                  <Phone className="w-5 h-5 text-[#0f7a35] dark:text-[#6ee7a0] shrink-0" />
+                  <Phone className="w-4 h-4 shrink-0" />
                   <span>Masuk dengan Nomor HP (OTP)</span>
                 </button>
               </div>
@@ -341,7 +384,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     value={phoneInput}
                     onChange={(e) => setPhoneInput(e.target.value)}
                     placeholder="Contoh: 081234567890"
-                    className="w-full min-h-[46px] rounded-full border-2 border-[#3a7b42] bg-white dark:bg-[#15211a] px-4 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                    className="w-full min-h-[46px] rounded-full border-2 border-[#0f5023] bg-white dark:bg-[#15211a] px-5 py-2 text-sm font-mono-num focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
                   />
                   <p className="text-[11px] text-[#4c6b53] dark:text-[#93a89b] mt-1.5 px-1">
                     Format Indonesia otomatis diubah ke +62. Kode OTP dikirim via SMS.
@@ -351,14 +394,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="w-full min-h-[46px] rounded-full bg-[#2eb547] hover:bg-[#239c3a] disabled:opacity-60 text-white font-extrabold text-sm shadow-sm transition-colors"
+                  className="w-full min-h-[46px] rounded-full bg-[#0f5023] hover:bg-[#0b3d1a] disabled:opacity-60 text-white font-serif-ui font-medium text-sm shadow-sm transition-colors"
                 >
                   {authBusy ? 'Mengirim OTP...' : 'Kirim Kode OTP'}
                 </button>
               </form>
             ) : (
               <form onSubmit={handleVerifyOtpSubmit} className="w-full space-y-3">
-                <div className="rounded-2xl bg-[#e9f7eb] dark:bg-[#163322] border border-[#96d39f] dark:border-[#2a5c38] px-4 py-2.5 text-xs text-center">
+                <div className="rounded-2xl bg-[#e9f7eb] dark:bg-[#163322] border border-[#0f5023]/40 px-4 py-2.5 text-xs text-center">
                   Kode OTP 6 digit telah dikirim ke{' '}
                   <span className="font-mono-num font-extrabold">{phoneTarget}</span>
                 </div>
@@ -379,14 +422,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     value={otpInput}
                     onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
                     placeholder="6 digit angka"
-                    className="w-full min-h-[46px] rounded-full border-2 border-[#3a7b42] bg-white dark:bg-[#15211a] px-4 py-2 text-center text-base tracking-[0.35em] font-mono-num font-extrabold focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                    className="w-full min-h-[46px] rounded-full border-2 border-[#0f5023] bg-white dark:bg-[#15211a] px-4 py-2 text-center text-base tracking-[0.35em] font-mono-num font-extrabold focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={authBusy}
-                  className="w-full min-h-[46px] rounded-full bg-[#2eb547] hover:bg-[#239c3a] disabled:opacity-60 text-white font-extrabold text-sm shadow-sm transition-colors"
+                  className="w-full min-h-[46px] rounded-full bg-[#0f5023] hover:bg-[#0b3d1a] disabled:opacity-60 text-white font-serif-ui font-medium text-sm shadow-sm transition-colors"
                 >
                   {authBusy ? 'Memverifikasi...' : 'Verifikasi & Masuk'}
                 </button>
@@ -398,7 +441,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     setOtpInput('');
                     onCancelPhoneOtp();
                   }}
-                  className="w-full min-h-[38px] text-xs font-bold text-[#144522] dark:text-[#8be69c] hover:underline"
+                  className="w-full min-h-[38px] text-xs font-bold text-[#0f5023] dark:text-[#8be69c] hover:underline"
                 >
                   Ganti nomor HP
                 </button>
@@ -416,14 +459,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDemoLogin('pengumpul')}
-                  className="min-h-[38px] rounded-full border border-[#3a7b42]/50 bg-white/80 dark:bg-[#15211a] hover:border-[#2eb547] px-3 text-xs font-semibold transition-colors"
+                  className="min-h-[38px] rounded-full border border-[#0f5023]/60 bg-white/90 dark:bg-[#15211a] hover:border-[#4c8c5c] px-3 font-serif-ui text-xs font-medium transition-colors"
                 >
                   Demo Pengumpul
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDemoLogin('pengepul')}
-                  className="min-h-[38px] rounded-full border border-[#3a7b42]/50 bg-white/80 dark:bg-[#15211a] hover:border-[#2eb547] px-3 text-xs font-semibold transition-colors"
+                  className="min-h-[38px] rounded-full border border-[#0f5023]/60 bg-white/90 dark:bg-[#15211a] hover:border-[#4c8c5c] px-3 font-serif-ui text-xs font-medium transition-colors"
                 >
                   Demo Pengepul
                 </button>
@@ -432,12 +475,12 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </div>
         )}
 
-        {/* SCREEN 3: SAYA ADALAH (ONBOARDING) */}
+        {/* SCREEN 3: SAYA ADALAH (Mockup 0002) */}
         {screen === 'role' && pendingFirebaseUser && (
           <div className="flex flex-col items-center space-y-6 py-6">
-            <div className="flex flex-col items-center space-y-2 text-center">
-              <div className="w-16 h-16 rounded-full bg-[#102b18] text-white flex items-center justify-center shadow-sm">
-                <UserIcon className="w-8 h-8" />
+            <div className="flex flex-col items-center space-y-2.5 text-center">
+              <div className="w-16 h-16 rounded-full bg-[#0f5023] text-white flex items-center justify-center shadow-sm">
+                <UserIcon className="w-9 h-9" />
               </div>
               <p className="text-xs text-[#3b5d44] dark:text-[#9fc2a7] font-mono-num">
                 {providerLabel}
@@ -447,14 +490,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
               </p>
             </div>
 
-            <div className="w-full space-y-3.5">
+            <div className="w-full space-y-4">
               <button
                 type="button"
                 onClick={() => {
                   setRole('pengumpul');
                   setScreen('signup');
                 }}
-                className="w-full min-h-[50px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] font-extrabold text-sm tracking-wide text-[#102b18] dark:text-white transition-colors"
+                className="w-full min-h-[54px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] font-serif-ui font-medium text-base tracking-wide text-[#0f5023] dark:text-white transition-colors"
               >
                 PENGUMPUL
               </button>
@@ -464,7 +507,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   setRole('pengepul');
                   setScreen('signup');
                 }}
-                className="w-full min-h-[50px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] font-extrabold text-sm tracking-wide text-[#102b18] dark:text-white transition-colors"
+                className="w-full min-h-[54px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] hover:bg-[#e9f7eb] dark:hover:bg-[#1c3824] font-serif-ui font-medium text-base tracking-wide text-[#0f5023] dark:text-white transition-colors"
               >
                 PENGEPUL
               </button>
@@ -472,35 +515,42 @@ export const AuthView: React.FC<AuthViewProps> = ({
           </div>
         )}
 
-        {/* SCREEN 4: COMPLETE PROFILE */}
+        {/* SCREEN 4: COMPLETE PROFILE (Mockups 0010 & 0019) */}
         {screen === 'signup' && pendingFirebaseUser && (
           <div className="flex flex-col items-center space-y-4 py-2">
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-extrabold tracking-wide text-[#0c3518] dark:text-white uppercase">
+              <h2 className="text-2xl font-extrabold tracking-wide text-[#1e4b0c] dark:text-white uppercase">
                 {role === 'pengumpul' ? 'PENGUMPUL' : 'PENGEPUL'}
               </h2>
               {role === 'pengumpul' ? (
                 <svg
-                  viewBox="0 0 64 64"
-                  className="w-14 h-14 mx-auto text-[#102b18] dark:text-[#8be69c]"
+                  viewBox="0 0 80 80"
+                  className="w-20 h-20 mx-auto text-[#09280e] dark:text-[#8be69c]"
                   fill="currentColor"
                   aria-hidden="true"
                 >
-                  <circle cx="34" cy="12" r="6" />
-                  <path d="M22 24c0-4 4-6 8-6h7c4 0 7 3 8 7l3 11-5 2-3-9-2 12 7 15h-6l-6-12-6 12h-6l6-16-2-10-4 7-4-3 4-10z" />
-                  <path d="M12 24c0-4 4-6 8-5l3 10c1 4-2 8-6 8s-6-4-5-8z" opacity="0.85" />
+                  <circle cx="44" cy="14" r="7" />
+                  <path d="M22 30c-6 3-10 11-8 19 2 6 8 9 13 6 4-3 5-10 3-16l-8-9Z" />
+                  <path d="M35 25c4-3 10-2 13 3l5 12 7 3-2 5-9-3-3-7-3 16 9 18-6 2-8-14-7 14-6-2 7-17-1-14-5 7-4-3 6-14c1-2 3-3 5-3Z" />
                 </svg>
               ) : (
                 <svg
-                  viewBox="0 0 64 64"
-                  className="w-14 h-14 mx-auto text-[#102b18] dark:text-[#8be69c]"
+                  viewBox="0 0 96 80"
+                  className="w-24 h-20 mx-auto text-[#09280e] dark:text-[#8be69c]"
                   fill="currentColor"
                   aria-hidden="true"
                 >
-                  <circle cx="22" cy="14" r="5.5" />
-                  <path d="M12 36c0-8 4-13 10-13s9 4 11 10l4 6-4 3-5-6v12H12V36z" />
-                  <rect x="34" y="34" width="18" height="8" rx="4" opacity="0.9" />
-                  <rect x="36" y="44" width="18" height="8" rx="4" opacity="0.75" />
+                  <circle cx="44" cy="16" r="6.5" />
+                  <path d="M30 27c4-4 11-4 15 1l7 11 6 3-2 4-8-3-4-6-4 9 8 7-2 15h-7l1-11-9-6-6 12-7-2 7-15c1-4 2-7 3-10l-4 7-4-3 6-14Z" />
+                  <path
+                    d="M52 56c0-5 5-9 10-9s10 4 10 9l2 10H50l2-10Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  />
+                  <ellipse cx="73" cy="40" rx="11" ry="4.5" fill="none" stroke="currentColor" strokeWidth="2.3" />
+                  <ellipse cx="75" cy="49" rx="12" ry="4.5" fill="none" stroke="currentColor" strokeWidth="2.3" />
+                  <ellipse cx="74" cy="58" rx="12" ry="4.5" fill="none" stroke="currentColor" strokeWidth="2.3" />
                 </svg>
               )}
             </div>
@@ -513,9 +563,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 onChange={(e) => setNama(e.target.value)}
                 autoComplete="name"
                 placeholder={
-                  role === 'pengepul' ? 'Nama Penanggung Jawab' : 'Nama Lengkap'
+                  role === 'pengepul' ? 'Nama Penanggung Jawab' : 'Nama'
                 }
-                className="w-full min-h-[42px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] px-4 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                className="w-full min-h-[44px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] px-5 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
               />
 
               {role === 'pengepul' && (
@@ -525,7 +575,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   value={usaha}
                   onChange={(e) => setUsaha(e.target.value)}
                   placeholder="Nama Usaha / Bank Sampah"
-                  className="w-full min-h-[42px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] px-4 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                  className="w-full min-h-[44px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] px-5 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
                 />
               )}
 
@@ -534,8 +584,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 maxLength={200}
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
-                placeholder="Alamat / Area (Tembalang, Semarang)"
-                className="w-full min-h-[42px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] px-4 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                placeholder="Alamat"
+                className="w-full min-h-[44px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] px-5 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
               />
 
               {pendingFirebaseUser.phoneNumber && (
@@ -544,7 +594,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   readOnly
                   value={pendingFirebaseUser.phoneNumber}
                   aria-label="Nomor HP terverifikasi"
-                  className="w-full min-h-[42px] rounded-full border-2 border-[#3a7b42]/50 bg-[#e9f7eb]/70 dark:bg-[#111d15] px-4 py-2 text-sm font-mono-num opacity-80 cursor-not-allowed"
+                  className="w-full min-h-[44px] rounded-full border-2 border-[#0f5023]/60 bg-[#e9f7eb]/70 dark:bg-[#111d15] px-5 py-2 text-sm font-mono-num opacity-85 cursor-not-allowed"
                 />
               )}
 
@@ -554,7 +604,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   readOnly
                   value={pendingFirebaseUser.email}
                   aria-label="Email akun terdaftar"
-                  className="w-full min-h-[42px] rounded-full border-2 border-[#3a7b42]/50 bg-[#e9f7eb]/70 dark:bg-[#111d15] px-4 py-2 text-sm opacity-80 cursor-not-allowed"
+                  className="w-full min-h-[44px] rounded-full border-2 border-[#0f5023]/60 bg-[#e9f7eb]/70 dark:bg-[#111d15] px-5 py-2 text-sm opacity-85 cursor-not-allowed"
                 />
               ) : (
                 <input
@@ -563,8 +613,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   maxLength={120}
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Email aktif (contoh: nama@email.com)"
-                  className="w-full min-h-[42px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] px-4 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                  placeholder="Email"
+                  className="w-full min-h-[44px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] px-5 py-2 text-sm placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
                 />
               )}
 
@@ -573,7 +623,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   aria-label="Bank atau e-wallet"
                   value={bank}
                   onChange={(e) => setBank(e.target.value)}
-                  className="col-span-2 min-h-[42px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                  className="col-span-2 min-h-[44px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
                 >
                   {BANK_OPTIONS.map((b) => (
                     <option key={b} value={b}>
@@ -587,8 +637,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   maxLength={16}
                   value={rek}
                   onChange={(e) => setRek(e.target.value)}
-                  placeholder="No Rekening (8–16 angka)"
-                  className="col-span-3 min-h-[42px] rounded-full border-2 border-[#3a7b42] bg-white/95 dark:bg-[#15211a] px-4 py-2 text-sm font-mono-num placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#2eb547]"
+                  placeholder="No Rekening"
+                  className="col-span-3 min-h-[44px] rounded-full border-2 border-[#0f5023] bg-white/95 dark:bg-[#15211a] px-5 py-2 text-sm font-mono-num placeholder:text-[#55705c] focus:outline-none focus:ring-2 focus:ring-[#4c8c5c]"
                 />
               </div>
 
@@ -596,9 +646,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-48 min-h-[44px] rounded-full bg-[#4b8b42] hover:bg-[#3b7533] text-white font-bold text-sm shadow-sm transition-colors disabled:opacity-60"
+                  className="w-44 min-h-[44px] rounded-full bg-[#0f5023] hover:bg-[#0b3d1a] text-white font-serif-ui font-medium text-sm shadow-sm transition-colors disabled:opacity-60"
                 >
-                  {submitting ? 'Menyimpan...' : 'Simpan & Masuk'}
+                  {submitting ? 'Menyimpan...' : 'Sign-up'}
                 </button>
               </div>
             </form>

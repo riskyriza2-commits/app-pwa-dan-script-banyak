@@ -1099,12 +1099,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f9f4] dark:bg-[#0c1510] text-[#102916] dark:text-[#e8f3ec]">
-      {/* Dark Pill Toast Notification matching Figma Screenshot 1 ("Pembayaran Berhasil") */}
+      {/* Dark Pill Toast Notification matching mockups 0023 & 0025 */}
       {toastMsg && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-[90vw] rounded-full bg-[#111913] text-white px-5 py-2.5 text-xs md:text-sm font-bold shadow-xl"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-[90vw] rounded-full bg-[#0b0d0b] text-white px-7 py-3 text-sm font-serif-ui font-medium shadow-xl text-center"
         >
           {toastMsg}
         </div>
@@ -1143,7 +1143,7 @@ export default function App() {
       ) : (
         <>
           {/* Desktop 3-Zone Top Bar */}
-          <header className="hidden md:block sticky top-0 z-30 bg-[#24c23b] dark:bg-[#126825] text-white shadow-xs">
+          <header className="hidden md:block sticky top-0 z-30 bg-[#4c8c5c] dark:bg-[#194726] text-white shadow-xs">
             <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-8">
               <button
                 type="button"
@@ -1208,8 +1208,8 @@ export default function App() {
             </div>
           </header>
 
-          {/* Mobile Compact Top App Bar (48px) matching Figma vivid green strip */}
-          <header className="md:hidden sticky top-0 z-30 h-12 bg-[#24c23b] dark:bg-[#126825] text-white px-4 flex items-center justify-between gap-3 shadow-2xs">
+          {/* Mobile Compact Top App Bar (48px) */}
+          <header className="md:hidden sticky top-0 z-30 h-12 bg-[#4c8c5c] dark:bg-[#194726] text-white px-4 flex items-center justify-between gap-3 shadow-2xs">
             <button
               type="button"
               onClick={() => setTab('home')}
@@ -1277,10 +1277,10 @@ export default function App() {
             )}
           </main>
 
-          {/* Mobile Vivid Green Fixed Bottom Navigation Bar matching Figma (Beranda left, Akun right) */}
+          {/* Mobile Soft Green Fixed Bottom Navigation Bar */}
           <nav
             aria-label="Navigasi utama"
-            className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#24c23b] dark:bg-[#126825] text-white flex items-center justify-between px-10 h-[58px] pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
+            className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#4c8c5c] dark:bg-[#194726] text-white flex items-center justify-between px-10 h-[58px] pb-safe shadow-[0_-2px_10px_rgba(0,0,0,0.08)]"
           >
             <button
               type="button"

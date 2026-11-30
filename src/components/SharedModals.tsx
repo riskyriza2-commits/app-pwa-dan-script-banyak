@@ -62,13 +62,14 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
               order={o}
               users={users}
               isCollectorView={isCollector}
+              variant="history"
               onOpenReceipt={onOpenReceipt}
               onOpenRate={isCollector ? onOpenRate : undefined}
               onOpenDetail={onOpenDetail}
             />
           ))
         ) : (
-          <div className="rounded-2xl bg-[#e9f1e8]/80 dark:bg-[#1a2b1f] p-8 text-center text-sm font-medium text-[#244729] dark:text-[#9fc2a7]">
+          <div className="rounded-3xl bg-[#dcdfdc]/85 dark:bg-[#1a2b1f] p-8 text-center font-serif-ui text-sm font-medium text-[#244729] dark:text-[#9fc2a7]">
             {isCollector
               ? 'Belum ada transaksi setoran.'
               : 'Belum ada pembelian yang selesai.'}
@@ -77,16 +78,18 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
 
         {isCollector && myWithdrawals.length > 0 && (
           <div className="pt-3 border-t border-[#5f8f5b]/40">
-            <h3 className="text-sm font-bold mb-2.5">Penarikan saldo</h3>
+            <h3 className="font-serif-ui text-sm font-bold mb-2.5">
+              Penarikan saldo
+            </h3>
             <div className="space-y-2">
               {myWithdrawals.map((w, idx) => (
                 <div
                   key={`${w.t}-${idx}`}
-                  className="flex items-center justify-between rounded-2xl bg-[#e9f1e8] dark:bg-[#1a2b1f] border border-[#4d7c49]/40 px-4 py-2.5"
+                  className="flex items-center justify-between rounded-3xl bg-[#dcdfdc] dark:bg-[#1a2b1f] border border-[#0f5023]/20 px-4 py-2.5"
                 >
                   <div className="flex items-center gap-2.5 text-xs">
-                    <ArrowDownLeft className="w-4 h-4 text-[#0f7a35] dark:text-[#6ee7a0]" />
-                    <span className="font-semibold">
+                    <ArrowDownLeft className="w-4 h-4 text-[#0f5023] dark:text-[#6ee7a0]" />
+                    <span className="font-serif-ui font-medium">
                       {w.m} · {w.t}
                     </span>
                   </div>
@@ -120,76 +123,105 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const code = `ET-${String(order.id).slice(-6)}`;
   const finalKg = order.final ?? order.berat;
   const estOrTotal = order.total ?? order.est;
+  const unitPrice =
+    finalKg > 0 ? estOrTotal / finalKg : getOrderUnitPrice(order);
 
   return (
     <DrawerModal
       open={!!order}
       onClose={onClose}
       title={`Detail ${code}`}
+      headerStyle="white-bar"
       maxWidthClass="md:max-w-md"
     >
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3 px-1">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#e9f1e8] dark:bg-[#1a2b1f] flex items-center justify-center text-[#102916] dark:text-[#8be69c]">
-              <WasteIcon categoryId={order.jid} className="w-6 h-6" />
-            </div>
-            <span className="text-lg font-extrabold">{order.jenis}</span>
+      <div className="space-y-4 pt-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <WasteIcon
+              categoryId={order.jid}
+              className="w-5 h-5 text-[#0f5023] dark:text-[#6ee7a0]"
+            />
+            <span className="font-serif-ui text-lg font-medium text-[#102916] dark:text-white">
+              {order.jenis}
+            </span>
           </div>
-          <span className="rounded-full bg-[#e9f1e8] dark:bg-[#1a2b1f] px-3.5 py-1 text-xs font-bold">
+          <span className="inline-flex items-center justify-center rounded-full bg-[#d4d8d4] dark:bg-[#1e3524] border border-[#0f5023] px-4 py-1 text-xs font-serif-ui font-medium text-[#102916] dark:text-[#e8f3ec]">
             {order.status}
           </span>
         </div>
 
-        {/* 3 green breakdown bars matching Figma Screenshot 1 Screen 4 */}
+        {/* Crisp white rectangular rows matching mockup 0013 */}
         <div className="space-y-2.5">
-          <div className="rounded-xl bg-[#6ea36c] dark:bg-[#234529] text-white px-4 py-3 flex items-center justify-between gap-3 text-xs font-semibold">
-            <span>Pengepul &amp; Metode</span>
+          <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-center justify-between font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
+            <span>Jumlah</span>
+            <span>{finalKg} kg</span>
+          </div>
+          <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-center justify-between font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
+            <span>Harga per kg</span>
+            <span>{formatRupiah(unitPrice)}</span>
+          </div>
+          <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-center justify-between font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
+            <span>Total</span>
+            <span className="font-semibold">{formatRupiah(estOrTotal)}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <span className="font-serif-ui text-lg font-medium text-[#102916] dark:text-white">
+            Biaya Lainnya
+          </span>
+          <span className="inline-flex items-center justify-center rounded-full bg-[#d4d8d4] dark:bg-[#1e3524] border border-[#0f5023] px-4 py-1 text-xs font-serif-ui font-medium text-[#102916] dark:text-[#e8f3ec]">
+            {order.metode}
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-center justify-between gap-3 font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
+            <span>Pengepul</span>
             <span className="text-right">
-              {getUserDisplayName(users, order.to, order.toName)} · {order.metode}
+              {getUserDisplayName(users, order.to, order.toName)}
             </span>
           </div>
+          <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-center justify-between gap-3 font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
+            <span>Tanggal</span>
+            <span>{order.tgl}</span>
+          </div>
+          {order.ongkir > 0 && (
+            <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-center justify-between font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
+              <span>Ongkos Kirim</span>
+              <span>{formatRupiah(order.ongkir)}</span>
+            </div>
+          )}
           {order.metode === 'Dijemput' && order.alamat && (
-            <div className="rounded-xl bg-[#6ea36c] dark:bg-[#234529] text-white px-4 py-3 flex items-start justify-between gap-3 text-xs font-semibold">
+            <div className="bg-white dark:bg-[#15211a] px-4 py-2.5 flex items-start justify-between gap-3 font-serif-ui text-sm text-[#102916] dark:text-[#e8f3ec]">
               <span className="shrink-0">Alamat Jemput</span>
               <span className="text-right">{order.alamat}</span>
             </div>
           )}
-          <div className="rounded-xl bg-[#6ea36c] dark:bg-[#234529] text-white px-4 py-3 flex items-center justify-between text-xs font-semibold">
-            <span>Berat &amp; Tanggal</span>
-            <span className="font-mono-num">
-              {finalKg} kg · {order.tgl}
-            </span>
-          </div>
-          <div className="rounded-xl bg-[#6ea36c] dark:bg-[#234529] text-white px-4 py-3 flex items-center justify-between text-xs font-semibold">
-            <span>{order.status === 'Selesai' ? 'Total Harga' : 'Estimasi Harga'}</span>
-            <span className="font-mono-num font-bold">
-              {formatRupiah(estOrTotal)}
-              {order.ongkir > 0 ? ` (-Ongkir ${formatRupiah(order.ongkir)})` : ''}
-            </span>
-          </div>
         </div>
 
-        {order.status === 'Selesai' ? (
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenReceipt(order.id);
-            }}
-            className="w-full min-h-[46px] rounded-full bg-[#e9f1e8] dark:bg-[#1a2b1f] font-bold text-sm hover:opacity-90 transition-opacity"
-          >
-            Lihat Struk Digital
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full min-h-[46px] rounded-full bg-[#e9f1e8] dark:bg-[#1a2b1f] font-bold text-sm hover:opacity-90 transition-opacity"
-          >
-            Tutup
-          </button>
-        )}
+        <div className="flex justify-center pt-2">
+          {order.status === 'Selesai' ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenReceipt(order.id);
+              }}
+              className="w-64 min-h-[46px] rounded-full bg-[#0f5023] hover:bg-[#0b3d1a] text-white font-serif-ui text-base shadow-sm transition-colors"
+            >
+              Cetak Struk
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-64 min-h-[46px] rounded-full bg-[#0f5023] hover:bg-[#0b3d1a] text-white font-serif-ui text-base shadow-sm transition-colors"
+            >
+              Tutup
+            </button>
+          )}
+        </div>
       </div>
     </DrawerModal>
   );
@@ -221,54 +253,66 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       subtitle={`Bukti transaksi #ET-${String(order.id).slice(-6)}`}
       maxWidthClass="md:max-w-md"
     >
-      <div className="rounded-2xl border-2 border-dashed border-[#4d7c49] bg-[#e9f1e8] dark:bg-[#1a2b1f] p-4 space-y-2.5 text-sm">
-        <div className="flex justify-between">
-          <span className="opacity-75">No. Bukti</span>
-          <span className="font-mono-num font-bold">ET-{String(order.id).slice(-6)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Tanggal</span>
-          <span>{order.tgl}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Pengumpul</span>
-          <span className="font-semibold">{getUserDisplayName(users, order.by, order.byName)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Pengepul</span>
-          <span className="font-semibold">{getUserDisplayName(users, order.to, order.toName)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Jenis sampah</span>
-          <span className="font-semibold">{order.jenis}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Berat timbang</span>
-          <span className="font-mono-num">{finalWeight} kg</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Harga/kg</span>
-          <span className="font-mono-num">{formatRupiah(unitPrice)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="opacity-75">Ongkir jemput</span>
-          <span className="font-mono-num">-{formatRupiah(order.ongkir)}</span>
-        </div>
-        <div className="pt-2.5 border-t border-dashed border-[#4d7c49] flex justify-between items-center">
-          <span className="font-bold">Diterima pengumpul</span>
-          <span className="font-mono-num text-base font-extrabold text-[#0f7a35] dark:text-[#6ee7a0]">
-            {formatRupiah(netReceived)}
-          </span>
+      <div className="rounded-3xl bg-white dark:bg-[#15211a] p-5 shadow-xs">
+        <h3 className="font-serif-ui text-lg font-semibold text-[#102916] dark:text-white mb-3">
+          Struk Digital
+        </h3>
+
+        <div className="rounded-2xl border border-dashed border-[#0f5023] dark:border-[#4c8856] p-4 space-y-2 text-xs sm:text-sm font-serif-ui text-[#102916] dark:text-[#e8f3ec]">
+          <div className="flex justify-between gap-2">
+            <span>No.</span>
+            <span>ET-{String(order.id).slice(-6)}</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>Tanggal</span>
+            <span>{order.tgl}</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>Pengumpul</span>
+            <span className="text-right">
+              {getUserDisplayName(users, order.by, order.byName)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>Pengepul</span>
+            <span className="text-right">
+              {getUserDisplayName(users, order.to, order.toName)}
+            </span>
+          </div>
+
+          <div className="pt-1.5 flex justify-between gap-2">
+            <span>Jenis - Berat</span>
+            <span className="text-right">
+              {order.jenis} - {finalWeight} kg
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>Harga/kg</span>
+            <span>{formatRupiah(unitPrice)}/kg</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span>Ongkir</span>
+            <span>
+              {order.ongkir > 0 ? `-${formatRupiah(order.ongkir)}` : 'Rp0'}
+            </span>
+          </div>
+
+          <div className="pt-2.5 border-t border-[#9fb0a0] dark:border-[#2e5237] flex justify-between items-center font-bold">
+            <span>Diterima</span>
+            <span className="text-base">{formatRupiah(netReceived)}</span>
+          </div>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-4 w-full min-h-[44px] rounded-full bg-[#e9f1e8] dark:bg-[#1a2b1f] font-bold text-sm hover:opacity-90 transition-opacity"
-      >
-        Tutup
-      </button>
+      <div className="flex justify-center mt-5">
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-64 min-h-[46px] rounded-full bg-white dark:bg-[#1a2b1f] text-[#102916] dark:text-white font-serif-ui text-base shadow-xs hover:opacity-90 transition-opacity"
+        >
+          Tutup
+        </button>
+      </div>
     </DrawerModal>
   );
 };

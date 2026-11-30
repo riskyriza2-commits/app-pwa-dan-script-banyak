@@ -40,7 +40,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header banner */}
-      <section className="rounded-3xl bg-gradient-to-b from-[#25c13b] to-[#198f32] dark:from-[#126825] dark:to-[#0d4619] text-white p-6 md:p-8 shadow-sm">
+      <section className="rounded-3xl bg-gradient-to-b from-[#4c8c5c] to-[#2e663d] dark:from-[#126825] dark:to-[#0d4619] text-white p-6 md:p-8 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full border-2 border-white bg-white/20 flex items-center justify-center text-2xl font-extrabold shrink-0">
             {user.nama[0]?.toUpperCase() || 'E'}
