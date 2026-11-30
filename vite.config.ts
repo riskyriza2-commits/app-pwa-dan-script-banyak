@@ -26,9 +26,11 @@ export default defineConfig(() => {
           short_name: 'ECO-TING',
           description:
             'Aplikasi PWA setor sampah, kelola saldo, dan buku besar digital untuk pengumpul dan pengepul.',
-          theme_color: '#0f7a35',
+          theme_color: '#4c8c5c',
           background_color: '#ffffff',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
+          prefer_related_applications: false,
           orientation: 'portrait-primary',
           start_url: '/',
           scope: '/',
@@ -57,8 +59,10 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
-          globIgnores: ['**/ECO-TING-App.html'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/ECO-TING-App.html', '**/assets/aistudio/**'],
+          navigateFallback: 'index.html',
+          navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

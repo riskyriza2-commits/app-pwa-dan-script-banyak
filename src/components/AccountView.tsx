@@ -84,11 +84,11 @@ export const AccountView: React.FC<AccountViewProps> = ({
         <section className="rounded-3xl bg-white dark:bg-[#15211a] border border-[#dce6dc] dark:border-[#243329] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 text-sm font-bold">
-              <Smartphone className="w-4 h-4 text-[#0f7a35] dark:text-[#6ee7a0]" />
+              <Smartphone className="w-4 h-4 text-[#4c8c5c] dark:text-[#7ecb94]" />
               <h2>Aplikasi Terinstall (PWA)</h2>
             </div>
             {isInstalled && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0b5a28] dark:text-[#6ee7a0]">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#3c7d4d] dark:text-[#7ecb94]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Terpasang</span>
               </span>
@@ -96,8 +96,8 @@ export const AccountView: React.FC<AccountViewProps> = ({
           </div>
           <p className="text-xs text-[#5f7367] dark:text-[#93a89b] leading-relaxed">
             {isInstalled
-              ? 'ECO-TING berjalan dalam mode aplikasi terpasang (standalone) dan siap digunakan offline.'
-              : 'Pasang ECO-TING ke layar utama Android, iPhone, atau Desktop agar terbuka tanpa bilah browser dan tetap jalan saat offline.'}
+              ? 'ECO-TING berjalan dalam mode aplikasi penuh (standalone) tanpa bilah browser dan siap digunakan offline.'
+              : 'Pasang ECO-TING langsung ke layar utama Android, iPhone, atau PC agar terbuka seperti aplikasi pada umumnya (tanpa bilah browser).'}
           </p>
           {!isInstalled && (
             <div className="pt-1 flex flex-wrap items-center gap-2.5">
@@ -106,13 +106,6 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 showFallback
                 onInstalledToast={onToast}
               />
-              <a
-                href="/ECO-TING-App.html"
-                download="ECO-TING-App.html"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#dce6dc] dark:border-[#243329] bg-[#f4f9f4] dark:bg-[#0c1510] hover:border-[#0f7a35] px-4 py-2.5 min-h-[44px] text-xs font-semibold transition-colors whitespace-nowrap"
-              >
-                <span>Unduh File Offline (.html)</span>
-              </a>
             </div>
           )}
         </section>
