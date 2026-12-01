@@ -282,9 +282,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
       {/* Main Centered Mobile/Tablet Frame */}
       <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-6 py-6 flex flex-col justify-center">
-        {/* SCREEN 1: SPLASH WITH CLEAR SIGN IN & SIGN UP CHOICES */}
+        {/* SCREEN 1: SPLASH WITH LOGO & MULAI BUTTON */}
         {screen === 'splash' && !pendingFirebaseUser && (
-          <div className="relative flex flex-col items-center text-center space-y-6 py-6">
+          <div className="relative flex flex-col items-center text-center space-y-6 py-8">
             <svg
               aria-hidden="true"
               viewBox="0 0 60 60"
@@ -302,7 +302,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               <path d="M10 48C14 22 32 10 52 8c-2 20-16 38-42 40Z" />
             </svg>
 
-            <div className="w-44 h-44 rounded-3xl bg-white/95 p-3 shadow-sm border border-[#d6ecd8] flex items-center justify-center">
+            <div className="w-48 h-48 rounded-3xl bg-white/95 p-3 shadow-sm border border-[#d6ecd8] flex items-center justify-center">
               <img
                 src="/ecoting-logo.png"
                 alt="Logo ECO-TING"
@@ -319,60 +319,19 @@ export const AuthView: React.FC<AuthViewProps> = ({
               </p>
             </div>
 
-            <div className="w-full max-w-[260px] space-y-3 pt-1">
-              <button
-                type="button"
-                onClick={() => openAuthTab('signin')}
-                className="w-full min-h-[48px] rounded-full bg-[#4c8c5c] hover:bg-[#3e764c] text-white font-serif-ui font-medium text-base tracking-wide shadow-md transition-all active:scale-[0.98]"
-              >
-                Sign In (Masuk)
-              </button>
-              <button
-                type="button"
-                onClick={() => openAuthTab('signup')}
-                className="w-full min-h-[48px] rounded-full border-2 border-[#4c8c5c] bg-white/95 dark:bg-[#15211a] hover:bg-[#edf5ef] dark:hover:bg-[#1c3824] text-[#285e36] dark:text-[#8be69c] font-serif-ui font-medium text-base tracking-wide transition-all active:scale-[0.98]"
-              >
-                Sign Up (Daftar Baru)
-              </button>
-              <p className="text-[11px] text-[#4c6b53] dark:text-[#93a89b]">
-                Pilih <strong>Sign In</strong> jika sudah punya akun, atau <strong>Sign Up</strong> untuk pengguna baru.
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => openAuthTab('signin')}
+              className="w-56 min-h-[50px] rounded-full bg-[#4c8c5c] hover:bg-[#3e764c] text-white font-serif-ui font-medium text-lg tracking-wider uppercase shadow-md transition-all active:scale-[0.98]"
+            >
+              MULAI
+            </button>
           </div>
         )}
 
-        {/* SCREEN 2: AUTH SCREEN WITH SIGN IN / SIGN UP TABS */}
+        {/* SCREEN 2: AUTH SCREEN WITH SIGN IN / SIGN UP TABS (NO LOGO) */}
         {screen === 'auth' && !pendingFirebaseUser && (
-          <div className="flex flex-col items-center space-y-4 py-2">
-            {/* Dual-leaf illustration */}
-            <svg
-              viewBox="0 0 120 110"
-              className="w-24 h-20"
-              aria-hidden="true"
-            >
-              <path
-                d="M52 88 C28 74 18 46 28 18 C48 32 58 58 52 88 Z"
-                fill="#76b82a"
-              />
-              <path
-                d="M50 84 C38 62 34 42 32 24"
-                stroke="#ffffff"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M56 96 C54 62 72 30 98 10 C110 42 96 76 56 96 Z"
-                fill="#4a7d31"
-              />
-              <path
-                d="M59 90 C70 66 82 46 94 22"
-                stroke="#ffffff"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </svg>
+          <div className="flex flex-col items-center space-y-5 py-4">
 
             {/* Sign In / Sign Up Segmented Menu */}
             <div
