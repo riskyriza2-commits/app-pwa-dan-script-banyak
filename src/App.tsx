@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   type User as FirebaseUser,
@@ -71,6 +75,7 @@ export default function App() {
   // Firebase Auth & Firestore cloud state
   const [authReady, setAuthReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
+  const [, setAuthRefreshTick] = useState(0);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [cloudProfile, setCloudProfile] = useState<User | null>(null);
@@ -660,6 +665,145 @@ export default function App() {
     showToast('Sesi dibatalkan');
   };
 
+  const handleEmailSignIn = async (email: string, password: string) => {
+    if (authBusy) return;
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      showToast('Isi email dan kata sandi Anda');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      updateDemoDb((prev) => ({ ...prev, session: null }));
+      setTab('home');
+      if (!cred.user.emailVerified) {
+        showToast('Email belum terverifikasi. Cek inbox Anda untuk verifikasi.');
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        showToast('Login Email/Kata Sandi belum diaktifkan di Firebase Console.');
+      } else if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        showToast('Email atau kata sandi salah, atau akun belum terdaftar.');
+      } else if (code === 'auth/invalid-email') {
+        showToast('Format email tidak valid.');
+      } else if (code === 'auth/too-many-requests') {
+        showToast('Terlalu banyak percobaan. Tunggu beberapa saat.');
+      } else {
+        showToast('Gagal masuk dengan email. Coba lagi.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleEmailSignUp = async (email: string, password: string) => {
+    if (authBusy) return;
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      showToast('Isi alamat email yang valid');
+      return;
+    }
+    if (password.length < 6) {
+      showToast('Kata sandi minimal 6 karakter');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      try {
+        await sendEmailVerification(cred.user);
+        showToast(`Link verifikasi dikirim ke ${cleanEmail}`);
+      } catch {
+        showToast('Akun dibuat. Silakan kirim ulang verifikasi email.');
+      }
+      updateDemoDb((prev) => ({ ...prev, session: null }));
+      setTab('home');
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        showToast('Pendaftaran Email/Kata Sandi belum diaktifkan di Firebase Console.');
+      } else if (code === 'auth/email-already-in-use') {
+        showToast('Email sudah terdaftar. Silakan masuk di menu Sign In.');
+      } else if (code === 'auth/weak-password') {
+        showToast('Kata sandi terlalu lemah (minimal 6 karakter).');
+      } else if (code === 'auth/invalid-email') {
+        showToast('Format email tidak valid.');
+      } else {
+        showToast('Gagal mendaftar dengan email. Coba lagi.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleResendEmailVerification = async () => {
+    if (!auth.currentUser || authBusy) return;
+    setAuthBusy(true);
+    try {
+      await sendEmailVerification(auth.currentUser);
+      showToast(`Email verifikasi dikirim ulang ke ${auth.currentUser.email}`);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/too-many-requests') {
+        showToast('Tunggu sebentar sebelum mengirim ulang email verifikasi.');
+      } else {
+        showToast('Gagal mengirim ulang email verifikasi.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleCheckEmailVerification = async () => {
+    if (!auth.currentUser || authBusy) return;
+    setAuthBusy(true);
+    try {
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      const refreshed = auth.currentUser;
+      setFirebaseUser(refreshed);
+      setAuthRefreshTick((v) => v + 1);
+      if (refreshed?.emailVerified) {
+        showToast('Email berhasil diverifikasi! Silakan lengkapi profil Anda.');
+      } else {
+        showToast('Email belum terverifikasi. Klik link di inbox/spam Anda.');
+      }
+    } catch {
+      showToast('Gagal memeriksa status verifikasi.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleResetPassword = async (email: string) => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      showToast('Masukkan email terdaftar Anda terlebih dahulu');
+      return;
+    }
+    if (authBusy) return;
+    setAuthBusy(true);
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      showToast(`Link reset kata sandi dikirim ke ${cleanEmail}`);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/user-not-found') {
+        showToast('Email tersebut belum terdaftar.');
+      } else {
+        showToast('Gagal mengirim email reset kata sandi.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   const handleCompleteGoogleRegistration = async (profile: {
     role: Role;
     nama: string;
@@ -1097,6 +1241,15 @@ export default function App() {
       ? firebaseUser
       : null;
 
+  const needsEmailVerification = Boolean(
+    pendingOnboardingUser &&
+      !pendingOnboardingUser.emailVerified &&
+      pendingOnboardingUser.providerData.some((p) => p.providerId === 'password') &&
+      !pendingOnboardingUser.providerData.some(
+        (p) => p.providerId === 'google.com' || p.providerId === 'facebook.com' || p.providerId === 'phone',
+      ),
+  );
+
   return (
     <div className="min-h-screen bg-[#f4f9f4] dark:bg-[#0c1510] text-[#102916] dark:text-[#e8f3ec]">
       {/* Dark Pill Toast Notification matching mockups 0023 & 0025 */}
@@ -1127,11 +1280,17 @@ export default function App() {
         <AuthView
           users={demoDb.users}
           pendingFirebaseUser={pendingOnboardingUser}
+          needsEmailVerification={needsEmailVerification}
           authBusy={authBusy}
           phoneOtpSent={Boolean(phoneConfirmation)}
           phoneTarget={phoneTarget}
           onGoogleSignIn={handleGoogleSignIn}
           onFacebookSignIn={handleFacebookSignIn}
+          onEmailSignIn={handleEmailSignIn}
+          onEmailSignUp={handleEmailSignUp}
+          onResetPassword={handleResetPassword}
+          onResendEmailVerification={handleResendEmailVerification}
+          onCheckEmailVerification={handleCheckEmailVerification}
           onSendPhoneOtp={handleSendPhoneOtp}
           onVerifyPhoneOtp={handleVerifyPhoneOtp}
           onCancelPhoneOtp={handleCancelPhoneOtp}
