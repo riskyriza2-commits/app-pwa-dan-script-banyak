@@ -6,7 +6,7 @@ export type DepositMethod = 'Antar sendiri' | 'Dijemput';
 
 export type SortOrder = 'jarak' | 'rating' | 'harga';
 
-export type LedgerAccountKey = 'Persediaan' | 'Kas' | 'Jemput';
+export type LedgerAccountKey = 'Persediaan' | 'Kas' | 'Jemput' | 'Modal';
 
 export interface WasteCategory {
   id: number;
@@ -62,6 +62,7 @@ export interface Order {
   status: OrderStatus;
   tgl: string;
   rate?: number;
+  ts?: number;
 }
 
 export interface PengepulRatingRecord {
@@ -80,10 +81,12 @@ export interface Withdrawal {
 }
 
 export interface TopupRecord {
+  id?: string;
   u: string;
   metode: string;
   n: number;
   t: string;
+  ts?: number;
 }
 
 export interface EcotingDB {

@@ -357,6 +357,10 @@ export default function App() {
                 : 'Menunggu',
             tgl: String(d.tgl || ''),
             rate: typeof d.rate === 'number' ? d.rate : undefined,
+            ts:
+              typeof d.updatedAt?.toMillis === 'function'
+                ? d.updatedAt.toMillis()
+                : Number(d.orderNum) || Date.now(),
           };
         });
         setCloudOrders(list);
@@ -400,11 +404,17 @@ export default function App() {
         (snap) => {
           const list: TopupRecord[] = snap.docs.map((docSnap) => {
             const d = docSnap.data();
+            const parsedIdNum = Number(docSnap.id.replace(/\D/g, ''));
             return {
+              id: docSnap.id,
               u: String(d.userId || ''),
               metode: String(d.metode || 'QRIS'),
               n: Number(d.n) || 0,
               t: String(d.t || ''),
+              ts:
+                typeof d.createdAt?.toMillis === 'function'
+                  ? d.createdAt.toMillis()
+                  : parsedIdNum || Date.now(),
             };
           });
           setCloudTopups(list);
@@ -1108,7 +1118,8 @@ export default function App() {
     if (!currentUser) return;
     const cleanAmount = Math.round(amount);
     const cleanMetode = (metode || 'QRIS').trim().slice(0, 40) || 'QRIS';
-    const today = new Date().toLocaleDateString('id-ID').slice(0, 30);
+    const nowMs = Date.now();
+    const today = new Date(nowMs).toLocaleDateString('id-ID').slice(0, 30);
 
     if (!isCloudMode || !firebaseUser) {
       updateDemoDb((prev) => ({
@@ -1119,10 +1130,12 @@ export default function App() {
         topups: [
           ...(prev.topups || []),
           {
+            id: `t_${nowMs}`,
             u: currentUser.id,
             metode: cleanMetode,
             n: cleanAmount,
             t: today,
+            ts: nowMs,
           },
         ],
       }));

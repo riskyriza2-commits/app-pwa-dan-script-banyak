@@ -94,6 +94,7 @@ const LEDGER_ACCOUNTS: Record<
   Persediaan: { name: 'Persediaan Sampah', code: '1-101', normal: 'D' },
   Kas: { name: 'Kas', code: '1-100', normal: 'D' },
   Jemput: { name: 'Pendapatan Jasa Jemput', code: '4-101', normal: 'K' },
+  Modal: { name: 'Modal Pengepul', code: '3-100', normal: 'K' },
 };
 
 export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
@@ -204,14 +205,84 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
   const [ledgerTab, setLedgerTab] = useState<LedgerAccountKey>('Persediaan');
 
   const ledgerData = useMemo(() => {
-    const sortedDone = [...doneOrders].sort((a, b) => a.id - b.id);
     const entries: Record<LedgerAccountKey, LedgerEntry[]> = {
       Persediaan: [],
       Kas: [],
       Jemput: [],
+      Modal: [],
     };
 
-    sortedDone.forEach((o) => {
+    const totalTopup = topups.reduce((sum, t) => sum + t.n, 0);
+    const totalPaidNet = doneOrders.reduce(
+      (sum, o) => sum + Math.max(0, (o.total || 0) - o.ongkir),
+      0,
+    );
+    const initialSaldo = Math.max(
+      0,
+      Math.round(user.saldo + totalPaidNet - totalTopup),
+    );
+
+    // Saldo awal Kas & Modal Pengepul
+    entries.Kas.push({
+      t: '-',
+      b: 'SA-0001',
+      k: 'Saldo awal Kas Eco-Pay',
+      d: initialSaldo,
+      c: 0,
+    });
+    entries.Modal.push({
+      t: '-',
+      b: 'SA-0001',
+      k: 'Modal awal Eco-Pay',
+      d: 0,
+      c: initialSaldo,
+    });
+
+    type TimelineEvent =
+      | { kind: 'topup'; ts: number; topup: TopupRecord; idx: number }
+      | { kind: 'order'; ts: number; order: Order };
+
+    const events: TimelineEvent[] = [
+      ...topups.map((topup, idx) => ({
+        kind: 'topup' as const,
+        ts: topup.ts ?? idx,
+        topup,
+        idx,
+      })),
+      ...doneOrders.map((order) => ({
+        kind: 'order' as const,
+        ts: order.ts ?? order.id,
+        order,
+      })),
+    ].sort((a, b) => a.ts - b.ts);
+
+    events.forEach((ev) => {
+      if (ev.kind === 'topup') {
+        const tp = ev.topup;
+        const rawCode = tp.id
+          ? tp.id.replace(/\D/g, '').slice(-6)
+          : String(ev.idx + 1).padStart(4, '0');
+        const bukti = `TU-${rawCode || String(ev.idx + 1).padStart(4, '0')}`;
+
+        entries.Kas.push({
+          t: tp.t,
+          b: bukti,
+          k: `Isi saldo Eco-Pay (${tp.metode})`,
+          d: tp.n,
+          c: 0,
+        });
+
+        entries.Modal.push({
+          t: tp.t,
+          b: bukti,
+          k: `Setoran modal / Isi saldo (${tp.metode})`,
+          d: 0,
+          c: tp.n,
+        });
+        return;
+      }
+
+      const o = ev.order;
       const bukti = 'ET-' + String(o.id).slice(-6);
       const collectorName = getUserDisplayName(users, o.by, o.byName);
       const total = o.total || 0;
@@ -228,12 +299,20 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
       entries.Kas.push({
         t: o.tgl,
         b: bukti,
-        k: `Bayar ${collectorName}`,
+        k: `Bayar pembelian ${o.jenis} ${collectorName}`,
         d: 0,
-        c: total - o.ongkir,
+        c: total,
       });
 
       if (o.ongkir > 0) {
+        entries.Kas.push({
+          t: o.tgl,
+          b: bukti,
+          k: `Terima pendapatan ongkir jemput ${collectorName}`,
+          d: o.ongkir,
+          c: 0,
+        });
+
         entries.Jemput.push({
           t: o.tgl,
           b: bukti,
@@ -254,7 +333,7 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
     });
 
     return { entries, allDebit, allCredit };
-  }, [doneOrders, users]);
+  }, [doneOrders, topups, user.saldo, users]);
 
   const handleSaveKelola = () => {
     const updated: number[] = [];
@@ -349,6 +428,7 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
   let runningBalance = 0;
   let sumDebit = 0;
   let sumCredit = 0;
+  let txSeq = 0;
   const computedRows = currentRows.map((row) => {
     sumDebit += row.d;
     sumCredit += row.c;
@@ -356,7 +436,11 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
       currentAccount.normal === 'D'
         ? runningBalance + row.d - row.c
         : runningBalance + row.c - row.d;
-    return { ...row, balance: runningBalance };
+    const txNo =
+      row.b === 'SA-0001'
+        ? 'AWAL'
+        : `TS-${String(++txSeq).padStart(4, '0')}`;
+    return { ...row, txNo, balance: runningBalance };
   });
 
   const isBalanced = Math.abs(ledgerData.allDebit - ledgerData.allCredit) < 1;
@@ -1037,7 +1121,7 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
         open={activeModal === 'buku'}
         onClose={() => setActiveModal('none')}
         title="Buku Besar Digital"
-        subtitle={`${getDisplayName(user)} - dicatat otomatis dari transaksi yang selesai.`}
+        subtitle={`${getDisplayName(user)} - saldo awal, isi saldo (top up), dan transaksi selesai dicatat otomatis.`}
         maxWidthClass="md:max-w-3xl"
       >
         <div className="space-y-4">
@@ -1091,7 +1175,7 @@ export const PengepulDashboard: React.FC<PengepulDashboardProps> = ({
                     <tr key={`${row.b}-${idx}`}>
                       <td className="py-2.5 px-2 whitespace-nowrap">{row.t}</td>
                       <td className="py-2.5 px-2 whitespace-nowrap">
-                        TS-{String(idx + 1).padStart(4, '0')}
+                        {row.txNo}
                       </td>
                       <td className="py-2.5 px-2 whitespace-nowrap">{row.b}</td>
                       <td className="py-2.5 px-2">{row.k}</td>
