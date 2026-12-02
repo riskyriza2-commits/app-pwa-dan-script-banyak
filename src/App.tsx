@@ -1043,6 +1043,100 @@ export default function App() {
     }
   };
 
+  const handleUpdateProfile = async (updates: {
+    nama: string;
+    alamat: string;
+    bank: string;
+    rek: string;
+    usaha?: string;
+    phone?: string;
+  }) => {
+    if (!currentUser) return;
+
+    const cleanNama = updates.nama.trim().slice(0, 80);
+    const cleanAlamat = updates.alamat.trim().slice(0, 200);
+    const cleanBank = updates.bank.trim().slice(0, 40);
+    const cleanRek = updates.rek.replace(/[\s-]/g, '');
+    const cleanUsaha = updates.usaha?.trim().slice(0, 80) || '';
+    const cleanPhone = updates.phone?.trim().slice(0, 24) || '';
+
+    if (!cleanNama) {
+      showToast('Nama tidak boleh kosong');
+      return;
+    }
+    if (currentUser.role === 'pengepul' && !cleanUsaha) {
+      showToast('Nama usaha / bank sampah tidak boleh kosong');
+      return;
+    }
+    if (!/^[0-9]{8,16}$/.test(cleanRek)) {
+      showToast('Nomor rekening harus 8–16 angka');
+      return;
+    }
+
+    if (!isCloudMode || !firebaseUser) {
+      updateDemoDb((prev) => ({
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === currentUser.id
+            ? {
+                ...u,
+                nama: cleanNama,
+                alamat: cleanAlamat,
+                bank: cleanBank,
+                rek: cleanRek,
+                usaha: currentUser.role === 'pengepul' ? cleanUsaha : u.usaha,
+                phone: cleanPhone || undefined,
+              }
+            : u,
+        ),
+      }));
+      showToast('Pengaturan akun berhasil disimpan');
+      return;
+    }
+
+    const uid = firebaseUser.uid;
+    const batch = writeBatch(db);
+    const userPatch: Record<string, unknown> = {
+      nama: cleanNama,
+      alamat: cleanAlamat,
+      bank: cleanBank,
+      rek: cleanRek,
+      updatedAt: serverTimestamp(),
+    };
+    if (currentUser.role === 'pengepul') {
+      userPatch.usaha = cleanUsaha;
+    }
+    if (cleanPhone || currentUser.phone) {
+      userPatch.phone = cleanPhone;
+    }
+    batch.update(doc(db, 'users', uid), userPatch);
+
+    if (currentUser.role === 'pengepul') {
+      batch.update(doc(db, 'pengepul', uid), {
+        usaha: cleanUsaha,
+        picName: cleanNama,
+        area: cleanAlamat.slice(0, 100) || 'Tembalang, Semarang',
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    try {
+      await batch.commit();
+      showToast('Pengaturan akun berhasil disimpan');
+    } catch (err) {
+      if (isQuotaExceededError(err)) {
+        showToast('Kuota harian database tercapai. Silakan coba lagi besok.');
+        return;
+      }
+      handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+    }
+  };
+
+  const handleAccountPasswordReset = async () => {
+    if (!currentUser?.email) return;
+    await handleResetPassword(currentUser.email);
+  };
+
   const handleSavePengepulPrices = async (newPrices: number[]) => {
     if (!currentUser) return;
     if (!isCloudMode || !firebaseUser) {
@@ -1398,10 +1492,19 @@ export default function App() {
               <AccountView
                 user={currentUser}
                 isCloudMode={isCloudMode}
+                canResetPassword={Boolean(
+                  isCloudMode &&
+                    firebaseUser?.providerData.some(
+                      (p) => p.providerId === 'password',
+                    ) &&
+                    currentUser.email,
+                )}
                 theme={theme}
                 onToggleTheme={() =>
                   setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
                 }
+                onUpdateProfile={handleUpdateProfile}
+                onSendPasswordReset={handleAccountPasswordReset}
                 onResetDemo={handleResetDemo}
                 onLogout={handleLogout}
                 onToast={showToast}
